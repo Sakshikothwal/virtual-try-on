@@ -1,0 +1,91 @@
+I am uploading my research paper.
+Your task is to replicate the system described in the paper with 99% fidelity AND expose it through the following API routes (FITMI-style).
+
+📌 Core Requirements
+
+Backend (Python FastAPI)
+
+Implement exactly as the paper specifies (architecture, datasets, losses, training, metrics).
+
+Add endpoints:
+
+GET / → Health check (return {"message": "Enhanced FITMI Backend is running!"})
+
+POST /api/virtual-try-on → single garment try-on (input: user_image, garment)
+
+POST /api/multi-garment-tryon → multiple garments (input: user_image, garments[], categories)
+
+POST /api/recommend → fashion recommendation + styling advice as described in the paper.
+
+Paper Fidelity (must implement exactly):
+
+Model architecture (layers, losses, λ weights, training loop, optimizer, batch size, epochs) → no substitutions unless unspecified.
+
+Datasets (VITON, DeepFashion, or whichever the paper uses) → provide preprocessing scripts.
+
+Evaluation (SSIM, FID, LPIPS, IoU, etc.) → match paper definitions.
+
+Ablations → runnable flags in train.py.
+
+Reproduce tables/figures from the paper.
+
+Project Deliverables
+
+app/main.py → FastAPI app with endpoints.
+
+models/, losses/, data/ → all core modules per paper.
+
+scripts/train.py & scripts/eval.py → training + evaluation.
+
+notebooks/reproduce_paper.ipynb → runs paper reproduction and regenerates tables/figures.
+
+requirements.txt → pinned dependencies.
+
+README.md →
+
+Step-by-step run guide.
+
+Dataset download links & preprocessing.
+
+Paper traceability map (which section/figure each code block implements).
+
+Results comparison table (Paper vs Reproduction).
+
+Inference Demo
+
+Support uploading a person image + garment(s) through Postman or /docs.
+
+Return output as downloadable file (image) and JSON with metadata.
+
+Provide a tiny demo dataset to verify.
+
+📌 Non-Negotiables
+
+Use exact methods from the paper (no “simplified” versions).
+
+Reproduce evaluation metrics within ±1–3% tolerance.
+
+Add README section “Deviations From Paper (if any)” → ideally empty.
+
+Deterministic training (set all seeds).
+
+Provide config files (configs/paper.yaml) with hyperparameters.
+
+📌 Acceptance Criteria
+
+✅ FITMI-style API routes work.
+✅ All paper figures/tables regenerated.
+✅ Training/eval scripts reproduce reported results.
+✅ Code is runnable locally (uvicorn app.main:app --reload) and deployable.
+✅ Full source code delivered (not snippets).
+
+Final instruction:
+Do not invent. Build exactly what the research paper describes, expose it via FITMI endpoints, and give me the complete runnable source code.
+
+⚡ With this, Replit AI will:
+
+Parse your paper → extract method/datasets/losses.
+
+Implement backend with your exact FITMI endpoints.
+
+Generate runnable training + evaluation code.

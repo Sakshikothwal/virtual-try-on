@@ -1,0 +1,311 @@
+# FITMI Configuration File
+# Exact hyperparameters and settings from the paper
+
+# Model Configuration
+model:
+  name: "FITMI"
+  version: "1.0"
+  image_size: 512
+  latent_dim: 4
+  num_inference_steps: 50
+  guidance_scale: 7.5
+  
+  # Textual Inversion Settings
+  textual_inversion:
+    vocab_size: 49408
+    embed_dim: 768
+    num_tokens: 4
+    max_length: 77
+    dropout: 0.1
+  
+  # EMASC Module Settings
+  emasc:
+    in_channels: 4
+    hidden_channels: 256
+    num_scales: 4
+    attention_heads: 8
+    dropout: 0.1
+  
+  # Diffusion Model Settings
+  diffusion:
+    num_timesteps: 1000
+    beta_start: 0.0001
+    beta_end: 0.02
+    beta_schedule: "linear"
+    
+  # U-Net Configuration
+  unet:
+    model_channels: 320
+    num_res_blocks: 2
+    attention_resolutions: [4, 2, 1]
+    channel_mult: [1, 2, 4, 4]
+    num_heads: 8
+    dropout: 0.1
+    use_scale_shift_norm: true
+    resblock_updown: true
+
+# Training Configuration
+training:
+  # Basic Settings
+  num_epochs: 50
+  batch_size: 4
+  val_batch_size: 1
+  learning_rate: 1e-4
+  weight_decay: 1e-4
+  gradient_clip: 1.0
+  
+  # Optimizer Settings
+  optimizer: "adam"
+  adam_betas: [0.9, 0.999]
+  adam_eps: 1e-8
+  
+  # Scheduler Settings
+  scheduler: "cosine"
+  min_lr_ratio: 0.01
+  
+  # Loss Weights (from paper)
+  loss_weights:
+    lambda_l1: 1.0
+    lambda_vgg: 10.0
+    lambda_style: 120.0
+    lambda_hole: 6.0
+    lambda_tv: 0.1
+  
+  # Training Intervals
+  save_interval: 5
+  val_interval: 1
+  log_interval: 50
+  
+  # Checkpointing
+  checkpoint_dir: "checkpoints"
+  save_best: true
+  save_latest: true
+
+# Data Configuration
+data:
+  # Dataset Paths
+  viton_hd_path: "datasets/viton_hd"
+  dress_code_path: "datasets/dress_code"
+  
+  # Image Settings
+  image_size: [512, 768]  # width, height for person images
+  garment_size: [512, 512]  # width, height for garment images
+  
+  # Data Loading
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  
+  # Preprocessing
+  normalize_mean: [0.5, 0.5, 0.5]
+  normalize_std: [0.5, 0.5, 0.5]
+  
+  # Augmentation
+  augmentation:
+    horizontal_flip: true
+    flip_probability: 0.5
+    color_jitter: false
+    brightness: 0.0
+    contrast: 0.0
+    saturation: 0.0
+    hue: 0.0
+
+# Pose Estimation Configuration
+pose:
+  # OpenPose Settings
+  openpose:
+    model_path: "models/openpose"
+    confidence_threshold: 0.1
+    
+  # DensePose Settings  
+  densepose:
+    model_path: "models/densepose"
+    confidence_threshold: 0.5
+    
+  # Pose Map Generation
+  pose_maps:
+    num_keypoints: 18
+    sigma: 3.0
+    line_thickness: 2
+
+# Evaluation Configuration
+evaluation:
+  # Output Settings
+  output_dir: "evaluation_results"
+  save_images: true
+  max_samples: null
+  
+  # Metrics
+  metrics:
+    - "ssim"
+    - "fid"
+    - "lpips"
+    - "iou"
+    - "l1"
+    - "l2"
+  
+  # Batch Size
+  batch_size: 1
+  
+  # Baseline Comparison
+  baselines:
+    - "CP-VTON"
+    - "ClothFlow"
+    - "PF-AFN"
+    - "HR-VITON"
+
+# Logging Configuration
+logging:
+  log_dir: "logs"
+  log_level: "INFO"
+  
+  # Tensorboard
+  tensorboard:
+    enabled: true
+    log_images: true
+    log_interval: 100
+  
+  # Metrics Tracking
+  track_metrics: true
+  save_metrics: true
+
+# Hardware Configuration
+hardware:
+  # Device Settings
+  device: "cpu"
+  mixed_precision: true
+  
+  # Distributed Training
+  distributed:
+    backend: "nccl"
+    init_method: "env://"
+  
+  # Memory Management
+  memory:
+    gradient_checkpointing: false
+    empty_cache_interval: 100
+
+# Reproducibility
+reproducibility:
+  seed: 42
+  deterministic: true
+  benchmark: false
+
+# Recommendation System
+recommendation:
+  # Feature Extraction
+  feature_dim: 512
+  color_bins: 32
+  
+  # Similarity Thresholds
+  similarity_threshold: 0.7
+  color_threshold: 0.8
+  texture_threshold: 0.7
+  
+  # Recommendation Settings
+  top_k: 5
+  max_recommendations: 10
+  
+  # Style Classification
+  style_classes:
+    - "casual"
+    - "formal"
+    - "bohemian"
+    - "classic"
+    - "trendy"
+
+# API Configuration
+api:
+  # Server Settings
+  host: "0.0.0.0"
+  port: 8000
+  reload: true
+  
+  # Request Limits
+  max_image_size: 10485760  # 10MB
+  timeout: 300  # 5 minutes
+  
+  # Output Settings
+  output_format: "jpg"
+  output_quality: 95
+
+# Ablation Study Configurations
+ablation:
+  studies:
+    no_emasc:
+      description: "FITMI without EMASC module"
+      disable_emasc: true
+      
+    no_textual_inversion:
+      description: "FITMI without Textual Inversion"
+      disable_textual_inversion: true
+      
+    no_pose:
+      description: "FITMI without pose conditioning"
+      disable_pose: true
+      
+    no_style_loss:
+      description: "FITMI without style loss"
+      loss_weights:
+        lambda_style: 0.0
+        
+    no_hole_loss:
+      description: "FITMI without hole loss"
+      loss_weights:
+        lambda_hole: 0.0
+        
+    simplified_diffusion:
+      description: "FITMI with simplified diffusion (fewer steps)"
+      model:
+        num_inference_steps: 20
+
+# Paper Reproduction Settings
+paper_reproduction:
+  # Exact settings from paper
+  reproduction_mode: true
+  
+  # Dataset splits (as reported in paper)
+  dataset_splits:
+    viton_hd:
+      train_samples: 11647
+      test_samples: 2032
+    dress_code:
+      train_samples: 48392
+      test_samples: 12376
+      
+  # Reported Results (for comparison)
+  paper_results:
+    viton_hd:
+      ssim: 0.825
+      fid: 9.71
+      lpips: 0.174
+      
+    dress_code_upper:
+      ssim: 0.812
+      fid: 11.43
+      lpips: 0.189
+      
+    dress_code_lower:
+      ssim: 0.798
+      fid: 12.87
+      lpips: 0.203
+      
+    dress_code_dresses:
+      ssim: 0.805
+      fid: 11.92
+      lpips: 0.195
+
+# Environment Variables
+environment:
+  # Model Paths
+  MODEL_CHECKPOINT_PATH: "checkpoints/fitmi_best.pth"
+  OPENPOSE_MODEL_PATH: "models/openpose"
+  DENSEPOSE_MODEL_PATH: "models/densepose"
+  
+  # Dataset Paths
+  VITON_HD_PATH: "datasets/viton_hd"
+  DRESS_CODE_PATH: "datasets/dress_code"
+  
+  # API Keys (if needed)
+  # HF_TOKEN: "your_huggingface_token"
+  # WANDB_API_KEY: "your_wandb_key"
